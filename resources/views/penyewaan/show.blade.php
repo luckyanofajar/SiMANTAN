@@ -91,7 +91,6 @@ Rp {{ number_format($penyewaan->total_biaya,0,',','.') }}
 <img src="{{ asset('storage/'.$penyewaan->payment_proof) }}" width="250">
 @endif
 
-{{-- 🔥 TOMBOL INFO TRANSFER --}}
 @if($penyewaan->payment_method == 'transfer'
     && $penyewaan->payment_status != 'lunas')
 
