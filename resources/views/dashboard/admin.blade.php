@@ -53,6 +53,7 @@
             <a href="{{ route('dashboard') }}" class="active">Dashboard</a>
             <a href="{{ route('alat.index') }}">Alat</a>
             <a href="{{ route('penyewaan.index') }}">Penyewaan</a>
+            <a href="{{ route('admin.users') }}">Data User</a>
         </div>
         <form action="{{ route('logout') }}" method="POST" style="display:inline;">
     @csrf
@@ -107,7 +108,9 @@
         <div style="border-bottom:1px solid #eee;padding:12px 0;display:flex;justify-content:space-between;">
             <div>
                 <strong>{{ $p->kode_penyewaan }}</strong><br>
-                {{ $p->user->name }} — {{ $p->alat->nama_alat }}
+                {{ optional($p->user)->name ?? 'User tidak ditemukan' }}
+-
+{{ optional($p->alat)->nama_alat ?? 'Alat tidak ditemukan' }}
             </div>
 
             <form action="{{ route('penyewaan.approve',$p->id) }}" method="POST">

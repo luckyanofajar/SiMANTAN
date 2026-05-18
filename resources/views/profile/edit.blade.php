@@ -19,15 +19,22 @@ display:flex;
 justify-content:space-between;
 align-items:center;
 color:white;
+position:fixed;
+width:100%;
+top:0;
+z-index:1000;
 }
 
-.brand{display:flex;gap:12px;align-items:center;font-weight:700}
+.brand{display:flex;gap:12px;align-items:center;font-weight:700;color:white;text-decoration:none}
 .brand img{width:40px;height:40px;border-radius:10px}
 
-.nav a{color:white;text-decoration:none;margin-left:20px;font-weight:500}
+.nav{display:flex;gap:25px;align-items:center;}
+.nav a{color:white;text-decoration:none;font-weight:500;padding:8px 16px;border-radius:8px;transition:0.3s}
+.nav a:hover{background:rgba(255,255,255,0.2)}
+.btn-logout{background:rgba(255,255,255,0.2);border:none;color:white;padding:8px 16px;border-radius:8px;cursor:pointer}
 
 /* MAIN */
-.main{max-width:850px;margin:40px auto;padding:0 20px}
+.main{max-width:850px;margin:100px auto 40px;padding:0 20px}
 
 /* HEADER */
 .page-head{
@@ -64,25 +71,70 @@ overflow:hidden;
 .profile-top{
 background:linear-gradient(135deg,#166534,#15803d);
 color:white;
-padding:30px;
+padding:40px 30px 30px;
 text-align:center;
+position:relative;
+}
+
+/* ✅ AVATAR WRAPPER */
+.avatar-wrapper{
+position:relative;
+display:inline-block;
+margin-bottom:12px;
 }
 
 .avatar{
-width:90px;
-height:90px;
+width:110px;
+height:110px;
+border-radius:50%;
+object-fit:cover;
+border:4px solid rgba(255,255,255,0.3);
+background:white;
+display:block;
+}
+
+.avatar-default{
+width:110px;
+height:110px;
 border-radius:50%;
 background:white;
 display:inline-flex;
 align-items:center;
 justify-content:center;
-font-size:40px;
+font-size:50px;
 color:#166534;
-margin-bottom:10px;
+border:4px solid rgba(255,255,255,0.3);
 }
 
+/* ✅ UPLOAD BUTTON OVERLAY */
+.upload-btn{
+position:absolute;
+bottom:5px;
+right:5px;
+width:36px;
+height:36px;
+background:#22c55e;
+border:3px solid white;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+color:white;
+font-size:14px;
+transition:0.2s;
+box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+
+.upload-btn:hover{
+background:#16a34a;
+transform:scale(1.1);
+}
+
+#avatarInput{display:none}
+
 .name{font-size:20px;font-weight:700}
-.email{opacity:.9}
+.email{opacity:.9;font-size:14px}
 
 /* FORM */
 .form{
@@ -100,6 +152,7 @@ gap:20px;
 label{
 font-weight:600;
 font-size:14px;
+color:#374151;
 }
 
 input, textarea{
@@ -111,6 +164,7 @@ border:1px solid #e5e7eb;
 font-size:14px;
 outline:none;
 transition:border-color .2s;
+font-family:'Poppins',sans-serif;
 }
 
 input:focus, textarea:focus{
@@ -133,6 +187,7 @@ padding:6px 12px;
 border-radius:20px;
 font-weight:600;
 margin-top:6px;
+font-size:13px;
 }
 
 /* BUTTONS */
@@ -204,6 +259,36 @@ box-shadow:0 10px 30px rgba(0,0,0,.15);
 display:none;
 font-weight:600;
 z-index:1000;
+animation:slideIn 0.3s ease;
+}
+
+@keyframes slideIn{
+from{transform:translateX(100%);opacity:0}
+to{transform:translateX(0);opacity:1}
+}
+
+/* ✅ FILE INFO */
+.file-info{
+font-size:12px;
+color:#6b7280;
+margin-top:6px;
+}
+
+/* Alert */
+.alert{
+padding:12px 16px;
+border-radius:8px;
+margin-bottom:15px;
+font-size:14px;
+}
+
+.alert-success{background:#dcfce7;color:#166534}
+.alert-error{background:#fee2e2;color:#991b1b}
+
+/* Responsive */
+@media(max-width:640px){
+.grid{grid-template-columns:1fr}
+.main{margin-top:90px}
 }
 </style>
 </head>
@@ -212,6 +297,24 @@ z-index:1000;
 
 <!-- NOTIF SUKSES -->
 <div id="notif" class="notif">✅ Profil berhasil diperbarui!</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+<a href="{{ route('dashboard') }}" class="brand">
+<img src="{{ asset('images/logo1.png') }}" alt="Logo">
+SIMANTAN
+</a>
+<div class="nav">
+<a href="{{ route('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a>
+<a href="{{ route('penyewaan.index') }}"><i class="fas fa-list"></i> Riwayat</a>
+<a href="{{ route('penyewaan.create') }}"><i class="fas fa-plus"></i> Sewa Alat</a>
+<span style="opacity:0.9"><i class="fas fa-user"></i> {{ auth()->user()->name }}</span>
+<form action="{{ route('logout') }}" method="POST" style="display:inline">
+@csrf
+<button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+</form>
+</div>
+</nav>
 
 <!-- MAIN -->
 <div class="main">
@@ -225,31 +328,56 @@ z-index:1000;
 
 <!-- HEADER PROFILE -->
 <div class="profile-top">
-<div class="avatar">
-<i class="fas fa-user"></i>
-</div>
-<div class="name">{{ auth()->user()->name }}</div>
-<div class="email">{{ auth()->user()->email }}</div>
-</div>
 
-@if(session('success'))
-<div style="background:#dcfce7;color:#166534;padding:12px;border-radius:8px;margin-bottom:15px;">
-    {{ session('success') }}
+<!-- ✅ AVATAR DENGAN UPLOAD -->
+<div class="avatar-wrapper">
+@if(auth()->user()->avatar)
+<img src="{{ asset('storage/' . auth()->user()->avatar) }}"
+        alt="Avatar"
+        class="avatar"
+        id="avatarPreview">
+@else
+<div class="avatar-default" id="avatarPreview">
+<i class="fas fa-user"></i>
 </div>
 @endif
 
+<label for="avatarInput" class="upload-btn" title="Ganti foto">
+<i class="fas fa-camera"></i>
+</label>
+</div>
+
+<div class="name">{{ auth()->user()->name }}</div>
+<div class="email">{{ auth()->user()->email }}</div>
+
+</div>
+
+@if(session('success'))
+<div class="alert alert-success">{{ session('success') }}</div>
+@endif
+
 @if(session('error'))
-<div style="background:#fee2e2;color:#991b1b;padding:12px;border-radius:8px;margin-bottom:15px;">
-    {{ session('error') }}
+<div class="alert alert-error">{{ session('error') }}</div>
+@endif
+
+@if($errors->any())
+<div class="alert alert-error">
+@foreach($errors->all() as $error)
+<div>{{ $error }}</div>
+@endforeach
 </div>
 @endif
 
 <!-- FORM -->
 <div class="form">
 
-<form id="formProfile" action="{{ route('profile.update') }}" method="POST">
+<!-- ✅ PENTING: enctype="multipart/form-data" -->
+<form id="formProfile" action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
 @csrf
-@method('PUT') <!-- Tambahin ini kalo update biasanya pake PUT/PATCH bro -->
+@method('PUT')
+
+<!-- Input file hidden, di-trigger oleh icon camera -->
+<input type="file" name="avatar" id="avatarInput" accept="image/jpeg,image/png,image/jpg">
 
 <div class="grid">
 
@@ -280,13 +408,15 @@ z-index:1000;
 <textarea name="alamat" placeholder="Masukin alamat lengkap">{{ auth()->user()->alamat ?? '' }}</textarea>
 </div>
 
+<div class="file-info">
+<i class="fas fa-info-circle"></i> Format: JPG/PNG, maksimal 2MB. Klik icon <i class="fas fa-camera"></i> di foto untuk ganti.
+</div>
+
 <div class="actions">
-<!-- FIX 1: Tambahin type="submit" biar form kekirim -->
 <button type="submit" class="btn-save">
 💾 Simpan Perubahan
 </button>
 
-<!-- FIX 2: Ganti href="#" jadi route yang bener -->
 <a href="{{ route('password.change') }}" class="btn-pass">
 <i class="fas fa-lock"></i> Ubah Password
 </a>
@@ -299,18 +429,46 @@ z-index:1000;
 </div>
 
 <script>
-// Optional: Tambahin notif sukses biar keren
-document.getElementById('formProfile').addEventListener('submit', function(e) {
-    // Kalo mau pake AJAX, prevent default disini
-    // e.preventDefault();
-    
-    // Tampilin notif
+// ✅ Preview foto sebelum submit
+document.getElementById('avatarInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        // Validasi ukuran (2MB)
+        if (file.size > 2 * 1024 * 1024) {
+            alert('File terlalu besar! Maksimal 2MB.');
+            this.value = '';
+            return;
+        }
+        
+        // Preview
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            let preview = document.getElementById('avatarPreview');
+            
+            // Kalo sebelumnya div (default), ganti jadi img
+            if (preview.tagName === 'DIV') {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.className = 'avatar';
+                img.id = 'avatarPreview';
+                img.alt = 'Avatar';
+                preview.parentNode.replaceChild(img, preview);
+            } else {
+                preview.src = e.target.result;
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Notif sukses
+@if(session('success'))
     const notif = document.getElementById('notif');
     notif.style.display = 'block';
     setTimeout(() => {
         notif.style.display = 'none';
     }, 3000);
-});
+@endif
 </script>
 
 </body>

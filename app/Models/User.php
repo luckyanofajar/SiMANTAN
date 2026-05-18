@@ -19,7 +19,6 @@ class User extends Authenticatable
         'provider',
         'provider_id',
         'avatar',
-        'photo',
     ];
 
     protected $hidden = [
@@ -32,6 +31,30 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
+    /*
+    |--------------------------------------------------------------------------
+    | ACCESSOR FOTO PROFILE
+    |--------------------------------------------------------------------------
+    */
+
+    public function getAvatarUrlAttribute()
+    {
+        // kalau ada avatar
+        if ($this->avatar && file_exists(public_path('storage/' . $this->avatar))) {
+
+            return asset('storage/' . $this->avatar);
+        }
+
+        // default avatar
+        return asset('images/default-avatar.png');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | ROLE CHECK
+    |--------------------------------------------------------------------------
+    */
+
     public function isAdmin()
     {
         return $this->role === 'admin';
@@ -40,5 +63,17 @@ class User extends Authenticatable
     public function isPetani()
     {
         return $this->role === 'petani';
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | RELATION
+    |--------------------------------------------------------------------------
+    */
+
+    // relasi penyewaan user
+    public function penyewaans()
+    {
+        return $this->hasMany(Penyewaan::class);
     }
 }

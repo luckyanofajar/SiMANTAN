@@ -189,6 +189,70 @@
                 </div>
                 <div class="welcome-icon"><i class="fas fa-tractor"></i></div>
             </div>
+                <!-- 🔥 ALERT NOTIFIKASI BELUM DIBACA -->
+            @if($notifikasi_belum_dibaca > 0)
+            <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 18px 24px; border-radius: 16px; margin-bottom: 25px; display: flex; align-items: center; gap: 15px; border: 1px solid #fbbf24; animation: pulse 2s infinite;">
+                <div style="width: 42px; height: 42px; background: #f59e0b; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem;">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-weight: 600; color: #92400e; font-size: 0.95rem;">
+                        {{ $notifikasi_belum_dibaca }} notifikasi belum dibaca
+                    </div>
+                    <div style="color: #b45309; font-size: 0.85rem;">
+                        Ada pengingat pengembalian alat untukmu
+                    </div>
+                </div>
+                <a href="{{ route('notifikasi.all') }}" style="background: #f59e0b; color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 0.85rem;">
+                    Lihat
+                </a>
+            </div>
+            <style>
+                @keyframes pulse {
+                    0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4); }
+                    50% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+                }
+            </style>
+            @endif
+
+            <!-- 🔥 PENGINGAT PENGEMBALIAN -->
+            @if($pengingat_pengembalian->count() > 0)
+            <div style="margin-bottom: 25px;">
+                <h2 class="section-title" style="margin-bottom: 15px;">
+                    <i class="fas fa-clock" style="color: #ef4444;"></i> 
+                    Pengingat Pengembalian
+                </h2>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    @foreach($pengingat_pengembalian as $sewa)
+                    <div style="background: white; padding: 18px 22px; border-radius: 14px; display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-left: 4px solid {{ $sewa->sudah_overdue ? '#ef4444' : '#f59e0b' }};">
+                        <div style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: white; background: {{ $sewa->sudah_overdue ? 'linear-gradient(135deg, #ef4444, #f87171)' : 'linear-gradient(135deg, #f59e0b, #fbbf24)' }};">
+                            <i class="fas {{ $sewa->sudah_overdue ? 'fa-exclamation-circle' : 'fa-clock' }}"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; color: #1f2937; font-size: 0.95rem; margin-bottom: 3px;">
+                                {{ $sewa->alat->nama_alat ?? 'Alat' }}
+                            </div>
+                            <div style="color: #6b7280; font-size: 0.85rem;">
+                                @if($sewa->sudah_overdue)
+                                    <span style="color: #ef4444; font-weight: 600;">Terlambat {{ abs($sewa->sisa_hari) }} hari</span> • 
+                                    Batas: {{ $sewa->tanggal_kembali_rencana->format('d M Y') }}
+                                @elseif($sewa->sisa_hari == 0)
+                                    <span style="color: #f59e0b; font-weight: 600;">Hari ini</span> • 
+                                    Segera kembalikan!
+                                @else
+                                    <span style="color: #f59e0b; font-weight: 600;">{{ $sewa->sisa_hari }} hari lagi</span> • 
+                                    {{ $sewa->tanggal_kembali_rencana->format('d M Y') }}
+                                @endif
+                            </div>
+                        </div>
+                        <a href="{{ route('penyewaan.show', $sewa->id) }}" style="color: #6b7280; text-decoration: none; font-size: 0.85rem; padding: 6px 12px; border-radius: 6px; background: #f3f4f6;">
+                            Detail <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
+                        </a>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+            @endif
 
             <div class="stats-grid">
                 <div class="stat-card">
